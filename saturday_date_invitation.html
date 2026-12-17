@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>週六，和我約會嗎？💕</title>
+<style>
+:root{--pink:#ff6f9f;--deep:#c43d70;--pale:#fff0f5;--ink:#71334d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+font-family:"Avenir Next",Avenir,"Noto Sans TC",system-ui,sans-serif;color:var(--ink);
+background:radial-gradient(circle at 15% 15%,#fff 0 2px,transparent 3px),
+linear-gradient(135deg,#ffe4ee,#ffd0e1 48%,#fff0f5);overflow-x:hidden}
+.card{width:min(100%,560px);padding:clamp(24px,6vw,46px);border:1px solid #ffffffbd;
+border-radius:30px;background:#ffffffd9;box-shadow:0 18px 60px #c43d7022;text-align:center;backdrop-filter:blur(10px)}
+.eyebrow{font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:#d66c91}
+h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(2rem,7vw,3rem);line-height:1.25;color:var(--deep);margin:12px 0}
+.subtitle{color:#a65b78;margin:0 0 28px}
+.heart{font-size:3.2rem;display:inline-block;animation:beat 1.25s infinite}
+@keyframes beat{50%{transform:scale(1.16)}}
+.buttons{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:28px 0 12px}
+button{border:0;cursor:pointer;font:inherit;font-weight:800;transition:transform .18s,box-shadow .18s}
+button:hover{transform:translateY(-3px)}
+.yes-big{background:linear-gradient(135deg,#ff77a5,#ec4d86);color:white;font-size:1.65rem;padding:20px 54px;border-radius:999px;box-shadow:0 10px 24px #e94e852e}
+.yes-tiny{background:#ffe4ee;color:#c34c79;border:1px solid #f5b5cc;border-radius:999px;font-size:8px;padding:3px 6px}
+.hint{font-size:.8rem;color:#bd7993}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:25px 0}
+.choice{background:#fff1f6;border:1px solid #f6c4d5;border-radius:19px;padding:20px 10px;color:#a63d69;font-size:1.05rem}
+.choice span{display:block;font-size:2rem;margin-bottom:8px}
+.choice.selected{background:#ffe0eb;border:2px solid #ed6596;box-shadow:0 5px 16px #ed65962b}
+.submit{width:100%;background:#d94d82;color:white;padding:16px;border-radius:999px;font-size:1.05rem;box-shadow:0 8px 20px #d94d8233}
+.hidden{display:none!important}
+.note{font-size:.78rem;color:#b47b91;line-height:1.6;margin-top:18px}
+#status{min-height:24px;color:#a63d69;font-size:.9rem;margin-top:14px}
+.sparkle{position:fixed;pointer-events:none;opacity:.65;animation:float 8s linear infinite}
+@keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+@media(max-width:420px){.yes-big{font-size:1.35rem;padding:18px 38px}.choices{gap:9px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <section id="invite">
+    <div class="heart">💗</div>
+    <div class="eyebrow">A little date invitation</div>
+    <h1>週六晚上願意<br>跟我一起約會嗎？</h1>
+    <p class="subtitle">想和你一起度過一個甜甜的夜晚 ♡</p>
+    <div class="buttons">
+      <button class="yes-big" id="bigYes">YES!!! 💕</button>
+      <button class="yes-tiny" id="tinyYes" aria-label="yes">yes</button>
+    </div>
+    <div class="hint">提示：兩個都是 YES，沒有其他選項 😉</div>
+  </section>
+
+  <section id="pick" class="hidden">
+    <div class="heart">🥰</div>
+    <div class="eyebrow">Yay! It's a date!</div>
+    <h1>那你想怎麼約會？</h1>
+    <p class="subtitle">可以選一個，也可以全部都要！</p>
+    <form id="dateForm" action="https://formsubmit.co/rex19881213@yahoo.com" method="POST">
+      <input type="hidden" name="_subject" value="💕 她答應週六約會了！">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="">
+      <input type="hidden" name="約會日期" value="週六晚上">
+      <input type="hidden" name="選擇的約會" id="selectedOutput">
+      <div class="choices">
+        <button type="button" class="choice" data-choice="看電影"><span>🎬</span>看電影</button>
+        <button type="button" class="choice" data-choice="吃晚飯"><span>🍽️</span>吃晚飯</button>
+        <button type="button" class="choice" data-choice="吃甜點"><span>🍰</span>吃甜點</button>
+        <button type="button" class="choice" data-choice="以上都要"><span>💞</span>以上都要！</button>
+      </div>
+      <button class="submit" type="submit">送出我的選擇 💌</button>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+  <p class="note">Made with love, just for you ♡</p>
+</div>
+<script>
+const invite=document.getElementById('invite'),pick=document.getElementById('pick');
+function showChoices(){invite.classList.add('hidden');pick.classList.remove('hidden')}
+document.getElementById('bigYes').addEventListener('click',showChoices);
+document.getElementById('tinyYes').addEventListener('click',showChoices);
+const selected=new Set();
+document.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{
+  const choice=btn.dataset.choice;
+  if(choice==='以上都要'){
+    selected.clear(); selected.add(choice);
+    document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b===btn));
+  }else{
+    selected.delete('以上都要');
+    if(selected.has(choice)){selected.delete(choice);btn.classList.remove('selected')}
+    else{selected.add(choice);btn.classList.add('selected')}
+    document.querySelector('[data-choice="以上都要"]').classList.remove('selected');
+  }
+  document.getElementById('selectedOutput').value=[...selected].join('、');
+}));
+document.getElementById('dateForm').addEventListener('submit',e=>{
+  if(selected.size===0){e.preventDefault();document.getElementById('status').textContent='先選一個約會行程嘛 💗';return}
+  document.getElementById('status').textContent='正在送出你的選擇… 💌';
+});
+for(let i=0;i<12;i++){const s=document.createElement('span');s.className='sparkle';s.textContent=['♡','✦','♥'][i%3];s.style.left=(Math.random()*100)+'%';s.style.animationDelay=(Math.random()*-8)+'s';s.style.fontSize=(12+Math.random()*18)+'px';s.style.color='#e77ca2';document.body.appendChild(s)}
+</script>
+</body>
+</html>
