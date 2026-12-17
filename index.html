@@ -56,7 +56,7 @@ button:hover{transform:translateY(-3px)}
     <div class="eyebrow">Yay! It's a date!</div>
     <h1>那你想怎麼約會？</h1>
     <p class="subtitle">可以選一個，也可以全部都要！</p>
-    <form id="dateForm" action="https://formsubmit.co/rex19881213@gmail.com" method="POST">
+    <form id="dateForm" action="https://formsubmit.co/ajax/rex19881213@gmail.com" method="POST">
       <input type="hidden" name="_subject" value="💕 她答應週六約會了！">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_captcha" value="false">
@@ -94,9 +94,36 @@ document.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',(
   }
   document.getElementById('selectedOutput').value=[...selected].join('、');
 }));
-document.getElementById('dateForm').addEventListener('submit',e=>{
-  if(selected.size===0){e.preventDefault();document.getElementById('status').textContent='先選一個約會行程嘛 💗';return}
-  document.getElementById('status').textContent='正在送出你的選擇… 💌';
+document.getElementById('dateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const status=document.getElementById('status');
+  const submitButton=e.currentTarget.querySelector('.submit');
+  if(selected.size===0){status.textContent='先選一個約會行程嘛 💗';return}
+  if(submitButton.disabled)return;
+  submitButton.disabled=true;
+  submitButton.textContent='正在送出… 💌';
+  status.textContent='正在把你的約會選擇送出去… 💗';
+  try{
+    const formData=Object.fromEntries(new FormData(e.currentTarget).entries());
+    const response=await fetch(e.currentTarget.action,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(formData)
+    });
+    const data=await response.json();
+    if(String(data.success)==='true'){
+      status.textContent='收到你的選擇啦！期待週六和你約會 💕';
+      submitButton.textContent='已送出 💗';
+    }else{
+      status.textContent=data.message||'送出沒有成功，請再試一次 💗';
+      submitButton.disabled=false;
+      submitButton.textContent='再送一次 💌';
+    }
+  }catch(error){
+    status.textContent='連線好像有點問題，請檢查網路後再試一次 💗';
+    submitButton.disabled=false;
+    submitButton.textContent='再送一次 💌';
+  }
 });
 for(let i=0;i<12;i++){const s=document.createElement('span');s.className='sparkle';s.textContent=['♡','✦','♥'][i%3];s.style.left=(Math.random()*100)+'%';s.style.animationDelay=(Math.random()*-8)+'s';s.style.fontSize=(12+Math.random()*18)+'px';s.style.color='#e77ca2';document.body.appendChild(s)}
 </script>
