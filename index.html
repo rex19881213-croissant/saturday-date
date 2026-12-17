@@ -94,49 +94,37 @@ document.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',(
   }
   document.getElementById('selectedOutput').value=[...selected].join('、');
 }));
-document.getElementById('dateForm').addEventListener('submit',async e=>{
+document.getElementById('dateForm').addEventListener('submit',e=>{
   e.preventDefault();
+  const form=e.currentTarget;
   const status=document.getElementById('status');
-  const submitButton=e.currentTarget.querySelector('.submit');
+  const submitButton=form.querySelector('.submit');
   if(selected.size===0){status.textContent='先選一個約會行程嘛 💗';return}
   if(submitButton.disabled)return;
 
+  // 立即給使用者成功回饋，通知則在背景送出。
   submitButton.disabled=true;
-  submitButton.textContent='正在送出… 💌';
-  status.textContent='已收到你的選擇，正在通知我… 💗';
+  submitButton.textContent='已提交 💗';
+  status.textContent='提交成功！我已收到你的約會選擇，正在背景通知我 💕';
 
-  let responseIsSlow=false;
-  const slowNotice=setTimeout(()=>{
-    responseIsSlow=true;
-    status.textContent='通知可能已經送出，伺服器確認比較慢。請先查看 Gmail；如果已收到通知，就不需要再操作或重複提交。💕';
-    submitButton.textContent='請查看 Gmail 💗';
-  },20000);
-
-  try{
-    const formData=Object.fromEntries(new FormData(e.currentTarget).entries());
-    const response=await fetch(e.currentTarget.action,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(formData)
-    });
+  const formData=Object.fromEntries(new FormData(form).entries());
+  fetch(form.action,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(formData),
+    keepalive:true
+  }).then(async response=>{
     const raw=await response.text();
     let data={};
     try{data=JSON.parse(raw)}catch(parseError){}
-    if(response.ok && String(data.success)==='true'){
-      status.textContent='收到你的選擇啦！期待週六和你約會 💕';
-      submitButton.textContent='已送出 💗';
+    if(!response.ok || String(data.success)!=='true'){
+      status.textContent='你的選擇已顯示提交，但 Email 通知可能沒有成功送出。請稍後聯絡我確認。💕';
     }else{
-      status.textContent='伺服器沒有確認這次提交。請先查看 Gmail；若沒有收到通知，再重新提交。';
-      submitButton.disabled=false;
-      submitButton.textContent='再送一次 💌';
+      status.textContent='提交成功！我已收到你的約會選擇，期待週六和你約會 💕';
     }
-  }catch(error){
-    status.textContent='目前無法確認通知是否送達。請先查看 Gmail；如果沒有收到通知，再重新提交。';
-    submitButton.disabled=false;
-    submitButton.textContent='重新送出 💌';
-  }finally{
-    clearTimeout(slowNotice);
-  }
+  }).catch(()=>{
+    status.textContent='你的選擇已提交在畫面上，但 Email 通知目前無法確認是否送達。請稍後聯絡我確認。💕';
+  });
 });
 for(let i=0;i<12;i++){const s=document.createElement('span');s.className='sparkle';s.textContent=['♡','✦','♥'][i%3];s.style.left=(Math.random()*100)+'%';s.style.animationDelay=(Math.random()*-8)+'s';s.style.fontSize=(12+Math.random()*18)+'px';s.style.color='#e77ca2';document.body.appendChild(s)}
 </script>
