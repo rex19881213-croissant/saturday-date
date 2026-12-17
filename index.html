@@ -100,40 +100,42 @@ document.getElementById('dateForm').addEventListener('submit',async e=>{
   const submitButton=e.currentTarget.querySelector('.submit');
   if(selected.size===0){status.textContent='先選一個約會行程嘛 💗';return}
   if(submitButton.disabled)return;
+
   submitButton.disabled=true;
   submitButton.textContent='正在送出… 💌';
-  status.textContent='正在把你的約會選擇送出去… 💗';
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),15000);
+  status.textContent='已收到你的選擇，正在通知我… 💗';
+
+  let responseIsSlow=false;
+  const slowNotice=setTimeout(()=>{
+    responseIsSlow=true;
+    status.textContent='通知可能已經送出，伺服器確認比較慢。請先查看 Gmail；如果已收到通知，就不需要再操作或重複提交。💕';
+    submitButton.textContent='請查看 Gmail 💗';
+  },20000);
+
   try{
     const formData=Object.fromEntries(new FormData(e.currentTarget).entries());
     const response=await fetch(e.currentTarget.action,{
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(formData),
-      signal:controller.signal
+      body:JSON.stringify(formData)
     });
     const raw=await response.text();
     let data={};
     try{data=JSON.parse(raw)}catch(parseError){}
-    if(String(data.success)==='true'){
+    if(response.ok && String(data.success)==='true'){
       status.textContent='收到你的選擇啦！期待週六和你約會 💕';
       submitButton.textContent='已送出 💗';
     }else{
-      status.textContent=data.message||'伺服器沒有確認這次提交，請稍後確認信箱再決定是否重試。';
+      status.textContent='伺服器沒有確認這次提交。請先查看 Gmail；若沒有收到通知，再重新提交。';
       submitButton.disabled=false;
       submitButton.textContent='再送一次 💌';
     }
   }catch(error){
-    if(error.name==='AbortError'){
-      status.textContent='伺服器回覆比較慢。請先確認 Gmail 是否收到通知；若已收到，就代表選擇已送達，不需要再提交。';
-    }else{
-      status.textContent='連線暫時沒有完成。請先確認 Gmail 是否收到通知，再決定是否重試。';
-    }
+    status.textContent='目前無法確認通知是否送達。請先查看 Gmail；如果沒有收到通知，再重新提交。';
     submitButton.disabled=false;
-    submitButton.textContent='重新確認／再送一次 💌';
+    submitButton.textContent='重新送出 💌';
   }finally{
-    clearTimeout(timeout);
+    clearTimeout(slowNotice);
   }
 });
 for(let i=0;i<12;i++){const s=document.createElement('span');s.className='sparkle';s.textContent=['♡','✦','♥'][i%3];s.style.left=(Math.random()*100)+'%';s.style.animationDelay=(Math.random()*-8)+'s';s.style.fontSize=(12+Math.random()*18)+'px';s.style.color='#e77ca2';document.body.appendChild(s)}
