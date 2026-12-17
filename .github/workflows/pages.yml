@@ -1,4 +1,4 @@
-name: Deploy romantic date invitation to GitHub Pages
+name: Deploy romantic date invitation to GitHub Pages (fresh run)
 
 on:
   push:
